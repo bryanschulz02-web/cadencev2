@@ -13,6 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Cadence · Mijn training</title>
+<meta name="claude:search" content="Eenvoudige trainingsapp met een afvinkschema. Je volgt Training A, B, C in volgorde, vinkt elke training af en begint na de laatste weer bij A. Toont de training die aan de beurt is, wat nog moet en wat al gedaan is. Lijkt op een eenvoudige workout-tracker of checklist-app.">
 <style>
 :root{
   color-scheme:dark;
@@ -156,6 +157,7 @@ nav button.on:before{content:"";position:absolute;top:-1px;left:22%;right:22%;he
 .ovi{width:64px;height:64px;border-radius:50%;background:var(--grn);color:var(--on);font-size:34px;font-weight:700;display:grid;place-items:center;margin:0 auto 18px}
 .ovc h2{margin:0 0 8px;font-size:24px;letter-spacing:-.02em}
 .ovc p{margin:0;color:var(--mut);font-size:15px}
+.ovc textarea{min-height:90px;text-align:left}
 @keyframes fi{from{opacity:0}to{opacity:1}}
 @keyframes pp{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 
@@ -173,6 +175,7 @@ nav button.on:before{content:"";position:absolute;top:-1px;left:22%;right:22%;he
 <div class="bg"></div>
 <div id="app"></div>
 <div id="modal"></div>
+<div id="dlg"></div>
 <div id="toast"></div>
 <nav id="nav"></nav>
 
@@ -257,6 +260,12 @@ function refresh(){
   if(ch)save();
 }
 
+/* ================= MELDINGEN (eigen dialoog i.p.v. alert/confirm/prompt) ================= */
+let dlgState=null;
+function dlg(msg,o){o=o||{};return new Promise(res=>{dlgState={msg,cancel:!!o.cancel,ok:o.ok||"OK",text:o.text,res};drawDlg()})}
+function drawDlg(){const d=dlgState;$("#dlg").innerHTML=d?`<div class="ov" style="z-index:40"><div class="ovc" role="dialog" aria-modal="true"><p style="color:var(--ink);font-size:16px;margin-bottom:16px">${esc(d.msg)}</p>${d.text?`<textarea readonly onfocus="this.select()">${esc(d.text)}</textarea>`:""}<button class="btn" style="margin-top:14px" onclick="dlgDone(true)">${esc(d.ok)}</button>${d.cancel?`<button class="lnk" onclick="dlgDone(false)">Annuleren</button>`:""}</div></div>`:""}
+function dlgDone(v){const d=dlgState;dlgState=null;drawDlg();d.res(v)}
+
 /* ================= HELPERS ================= */
 const nm=i=>"Training "+LET(i);
 const gen=t=>!t||/^training\s*[a-z0-9]{1,2}$/i.test(String(t).trim());      // ‘Training 1’ is geen echte titel
@@ -299,8 +308,12 @@ function undoRound(){
   overlay=null;lastRound=null;save();render();toast("Teruggezet");
 }
 function closeOverlay(){overlay=null;lastRound=null;render()}
-function restartRound(){
-  if(!confirm("Opnieuw beginnen bij Training A? Je afgevinkte trainingen in deze ronde worden gewist."))return;
+async function wipeProgress(){
+  if(!await dlg("Alle voortgang wissen? Het aantal voltooide rondes, de lijst met laatste trainingen en je afgevinkte trainingen gaan terug naar nul. Je schema blijft staan.",{cancel:true,ok:"Alles wissen"}))return;
+  S.done={};S.rounds=0;S.log=[];lastRound=null;overlay=null;save();stack=[{v:"home"}];render();toast("Voortgang gewist");
+}
+async function restartRound(){
+  if(!await dlg("Opnieuw beginnen bij Training A? Je afgevinkte trainingen in deze ronde worden gewist.",{cancel:true,ok:"Opnieuw beginnen"}))return;
   S.done={};save();stack=[{v:"home"}];render();toast("Je begint weer bij Training A");
 }
 
@@ -391,7 +404,8 @@ function viewInfo(){
   }).join("");
   return `<div class="fade"><p class="eyebrow">${esc(p.profiel||p.naam||"")}</p><h1>Info</h1><p class="lead">${esc(p.naam||"Schema")}</p>
   <div class="list"><div class="row tap" onclick="nav('schema')"><div class="main"><div class="t">Schema beheren</div><div class="s">${S.plan?"Eigen schema geladen":"Voorbeeldschema"} · delen of laden</div></div><i class="chev"></i></div>
-  <div class="row tap" onclick="restartRound()"><div class="main"><div class="t">Opnieuw beginnen bij Training A</div><div class="s">Wist de afgevinkte trainingen in deze ronde</div></div><i class="chev"></i></div></div>
+  <div class="row tap" onclick="restartRound()"><div class="main"><div class="t">Opnieuw beginnen bij Training A</div><div class="s">Wist de afgevinkte trainingen in deze ronde</div></div><i class="chev"></i></div>
+  <div class="row tap" onclick="wipeProgress()"><div class="main"><div class="t" style="color:var(--red)">Voortgang wissen</div><div class="s">Zet rondes en lijst met trainingen terug op nul</div></div><i class="chev"></i></div></div>
   <h2 class="sec">Weergave</h2>
   <div class="list"><div class="step"><small>Thema</small><div class="seg">${[["auto","Automatisch"],["light","Licht"],["dark","Donker"]].map(x=>`<button class="${S.theme===x[0]?"on":""}" onclick="setTheme('${x[0]}')">${x[1]}</button>`).join("")}</div></div>
   <div class="step"><small>Tekstgrootte</small><div class="seg">${[["Normaal",0],["Groot",1],["Extra groot",2]].map(x=>`<button class="${S.size===x[1]?"on":""}" onclick="setSize(${x[1]})">${x[0]}</button>`).join("")}</div></div></div>
@@ -419,8 +433,8 @@ const unb64u=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="="
 async function pack(str){const cs=new CompressionStream("deflate-raw"),w=cs.writable.getWriter();w.write(new TextEncoder().encode(str));w.close();return b64u(new Uint8Array(await new Response(cs.readable).arrayBuffer()))}
 async function unpack(t){const ds=new DecompressionStream("deflate-raw"),w=ds.writable.getWriter();w.write(unb64u(t));w.close();return new TextDecoder().decode(await new Response(ds.readable).arrayBuffer())}
 function copyText(t,msg){
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast(msg),()=>prompt("Kopieer handmatig:",t));
-  else prompt("Kopieer handmatig:",t);
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast(msg),()=>dlg("Kopieer deze tekst handmatig:",{text:t}));
+  else dlg("Kopieer deze tekst handmatig:",{text:t});
 }
 async function shareLink(){
   try{
@@ -428,7 +442,7 @@ async function shareLink(){
     const url=location.origin+location.pathname+"#schema="+code;
     if(navigator.share){try{await navigator.share({title:PLAN().naam,url});return}catch(e){if(e&&e.name==="AbortError")return}}
     copyText(url,"Schema-link gekopieerd");
-  }catch(e){alert("Een link maken lukt niet in deze browser. Gebruik ‘Exporteer als bestand’ of ‘Kopieer als tekst’.")}
+  }catch(e){dlg("Een link maken lukt niet in deze browser. Gebruik ‘Exporteer als bestand’ of ‘Kopieer als tekst’.")}
 }
 function exportFile(){
   const a=document.createElement("a");
@@ -437,14 +451,14 @@ function exportFile(){
   document.body.appendChild(a);a.click();a.remove();
 }
 function copyJson(){copyText(JSON.stringify(exportObj()),"Schema gekopieerd")}
-function loadPlanObj(o){
-  let p;try{p=normPlan(o)}catch(e){alert(String(e));return false}
-  if(!confirm("Schema ‘"+p.naam+"’ laden? Je huidige schema wordt vervangen en je begint weer bij Training A."))return false;
+async function loadPlanObj(o){
+  let p;try{p=normPlan(o)}catch(e){await dlg(String(e));return false}
+  if(!await dlg("Schema ‘"+p.naam+"’ laden? Je huidige schema wordt vervangen en je begint weer bij Training A.",{cancel:true,ok:"Laden"}))return false;
   S.plan=p;S.done={};save();stack=[{v:"schema"}];render();toast("Schema geladen");return true;
 }
-function importText(t){let o;try{o=JSON.parse(t)}catch(e){alert("Dit is geen geldig schema (JSON).");return}loadPlanObj(o)}
+function importText(t){let o;try{o=JSON.parse(t)}catch(e){dlg("Dit is geen geldig schema (JSON).");return}loadPlanObj(o)}
 function importFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f);inp.value=""}
-function resetPlan(){if(confirm("Terug naar het voorbeeldschema?")){S.plan=null;S.done={};save();render();toast("Voorbeeldschema hersteld")}}
+async function resetPlan(){if(await dlg("Terug naar het voorbeeldschema?",{cancel:true,ok:"Herstellen"})){S.plan=null;S.done={};save();render();toast("Voorbeeldschema hersteld")}}
 function viewSchema(){
   const p=PLAN();
   return `<button class="back glass" onclick="back()">Terug</button><div class="fade"><h1>Schema</h1><p class="lead">${esc(p.naam)}${S.plan?"":" · voorbeeld"}</p>
@@ -506,7 +520,7 @@ applyPrefs();render("tab");
   if(!h.startsWith("#schema="))return;
   const code=h.slice(8);
   try{history.replaceState(null,"",location.pathname)}catch(e){}
-  try{loadPlanObj(JSON.parse(await unpack(code)))}catch(e){alert("Deze schema-link is ongeldig of onvolledig.")}
+  try{loadPlanObj(JSON.parse(await unpack(code)))}catch(e){dlg("Deze schema-link is ongeldig of onvolledig.")}
 })();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
