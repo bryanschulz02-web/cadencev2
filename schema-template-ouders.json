@@ -1,0 +1,61 @@
+{
+ "naam": "Schema van Mama",
+ "gebruiker": "Mama",
+ "profiel": "Mama · beginner · 3 trainingen",
+ "trainingen": [
+  {
+   "id": "t-a",
+   "title": "Titel van Training A",
+   "sub": "Korte omschrijving, bijvoorbeeld de spiergroepen",
+   "dur": "35–40 min",
+   "pre": "Warming-up: 5 min wandelen of fietsen en 10 keer rustig door de knieën zakken zonder gewicht.",
+   "blocks": [
+    {
+     "t": "Hoofdwerk",
+     "n": "",
+     "ex": [
+      ["1", "Oefening 1", "Spiergroep", "3", "8–10", "Matig zwaar", "90 sec", "Uitleg of tip bij de uitvoering"],
+      ["2", "Oefening 2", "Spiergroep", "3", "8–10", "Matig zwaar", "90 sec", "Uitleg of tip bij de uitvoering"],
+      ["3", "Oefening 3", "Spiergroep", "2", "10–12", "Matig zwaar", "60 sec", ""],
+      { "ss": [
+        ["4a", "Superset oefening A", "Spiergroep", "2", "10–12", "Matig zwaar", "30 sec", "Direct door naar 4b"],
+        ["4b", "Superset oefening B", "Spiergroep", "2", "10–12", "Matig zwaar", "60 sec", ""]
+      ] }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "t-b",
+   "title": "Titel van Training B",
+   "sub": "Korte omschrijving",
+   "dur": "35–40 min",
+   "pre": "Warming-up: 5 min roeien of fietsen.",
+   "blocks": [
+    { "t": "Hoofdwerk", "n": "", "ex": [
+      ["1", "Oefening 1", "Spiergroep", "3", "8–10", "Matig zwaar", "90 sec", ""],
+      ["2", "Oefening 2", "Spiergroep", "3", "8–10", "Matig zwaar", "90 sec", ""]
+    ] }
+   ]
+  },
+  {
+   "id": "t-c",
+   "title": "Titel van Training C",
+   "sub": "Korte omschrijving",
+   "dur": "35–40 min",
+   "pre": "",
+   "blocks": [
+    { "t": "Hoofdwerk", "n": "", "ex": [
+      ["1", "Oefening 1", "Spiergroep", "3", "10–12", "Matig zwaar", "90 sec", ""],
+      ["2", "Oefening 2", "Spiergroep", "2", "10–12", "Matig zwaar", "60 sec", ""]
+    ] }
+   ]
+  }
+ ],
+ "info": [
+  { "titel": "Zo werkt het", "punten": [
+    "Volgorde: doe de trainingen in volgorde (A, B, C). Heb je een andere gedaan? Dat mag, tik die gewoon af.",
+    "Gewicht: kies een gewicht waarmee de laatste 2 herhalingen nog net goed lukken."
+  ] }
+ ]
+}

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" id="tc1" content="#131519" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" id="tc2" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mijn training">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Cadence · Mijn training</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#131519;--card:#1b1e23;--card2:#23272d;--line:#262a30;
+  --ink:#eef1f4;--mut:#939ba6;--faint:#5d646d;
+  --acc:#8fdca8;--acc2:rgba(143,220,168,.14);
+  --grn:#8fdca8;--grn2:rgba(143,220,168,.14);--red:#f4939c;--red2:rgba(244,147,156,.14);
+  --on:#101820;--glass:rgba(27,30,35,.94);--navbg:rgba(19,21,25,.94);
+}
+:root[data-theme="light"]{--bg:#f3f4f6;--card:#ffffff;--card2:#eceff2;--line:#e6e9ed;
+  --ink:#1f242a;--mut:#6a737d;--faint:#a3abb4;
+  --acc:#2f8a58;--acc2:rgba(47,138,88,.11);
+  --grn:#3f9a66;--grn2:rgba(63,154,102,.12);--red:#d1626c;--red2:rgba(209,98,108,.12);
+  --on:#ffffff;--glass:rgba(255,255,255,.94);--navbg:rgba(243,244,246,.94);color-scheme:light;}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f4f6;--card:#ffffff;--card2:#eceff2;--line:#e6e9ed;
+  --ink:#1f242a;--mut:#6a737d;--faint:#a3abb4;
+  --acc:#2f8a58;--acc2:rgba(47,138,88,.11);
+  --grn:#3f9a66;--grn2:rgba(63,154,102,.12);--red:#d1626c;--red2:rgba(209,98,108,.12);
+  --on:#ffffff;--glass:rgba(255,255,255,.94);--navbg:rgba(243,244,246,.94);color-scheme:light;}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;font-weight:400;min-height:100vh;color:var(--ink);
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 92px);
+  max-width:620px;margin:0 auto}
+.bg{position:fixed;inset:0;z-index:-1;background:var(--bg)}
+.big,.ex .sr,.stp2{font-variant-numeric:tabular-nums}
+
+/* type */
+.eyebrow{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 8px}
+h1{font-size:32px;line-height:1.06;letter-spacing:-.025em;font-weight:600;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 22px;font-size:15px}
+h2.sec{font-size:14px;font-weight:600;color:var(--mut);margin:30px 0 12px}
+.foot{font-size:13px;color:var(--mut);margin:10px 2px 0;line-height:1.5}
+
+/* kaarten */
+.list{background:var(--card);border-radius:18px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:15px 16px;min-height:62px}
+.list>*+*{border-top:1px solid var(--line)}
+.row.tap{cursor:pointer}.row.tap:active{background:var(--card2)}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:600;letter-spacing:-.005em;font-size:17px}
+.row .s{font-size:13.5px;color:var(--mut);margin-top:2px}
+.row .r{font-size:14px;color:var(--mut);font-weight:600;white-space:nowrap}
+.row.next{background:var(--acc2)}
+.chev{width:7px;height:7px;border-right:2px solid var(--faint);border-top:2px solid var(--faint);transform:rotate(45deg);flex:none}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 16px}
+.kv span:first-child{color:var(--mut);flex:none;font-size:13px;font-weight:500}
+.kv span:last-child{text-align:right;font-weight:600}
+.step{padding:14px 16px}
+.step small{display:block;font-size:12px;color:var(--mut);margin-bottom:4px;font-weight:600}
+.empty{padding:34px 20px;border-radius:18px;background:var(--card);text-align:center;color:var(--mut)}
+.empty b{display:block;color:var(--ink);font-size:19px;margin-bottom:6px}
+
+/* afvinken */
+.ck{width:26px;height:26px;border-radius:9px;border:2px solid var(--faint);flex:none;position:relative;cursor:pointer;margin:-5px;padding:5px;background-clip:content-box;box-sizing:content-box}
+.ck.on{background:var(--grn);border-color:var(--grn);background-clip:border-box}
+.ck.on:after{content:"";position:absolute;left:9px;top:4px;width:6px;height:12px;border-right:2.6px solid var(--on);border-bottom:2.6px solid var(--on);transform:rotate(45deg)}
+.isdone .t{color:var(--mut)}
+
+/* home */
+.brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.brand .bl{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;letter-spacing:-.01em}
+.brand img{width:28px;height:28px;border-radius:8px;display:block}
+.brand>span{font-size:14px;color:var(--mut)}
+.hero{display:block;padding:22px 20px 20px;border-radius:22px;background:var(--acc2);margin:2px 0 20px;cursor:pointer}
+.hero small{display:block;font-size:13px;color:var(--acc);font-weight:600;margin-bottom:10px}
+.hero .ht{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.hero .hs{font-size:18px;font-weight:600;margin-top:8px;letter-spacing:-.01em}
+.hero .hs2{color:var(--mut);font-size:14.5px;margin-top:4px}
+.hero .hm{font-size:14px;font-weight:600;color:var(--mut);margin-top:14px}
+.hbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.hbtns button{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:99px;padding:15px 10px;cursor:pointer}
+.go{background:var(--acc);color:var(--on)}
+.go2{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--acc)}
+.go:active,.go2:active{opacity:.8}
+.stepper{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px}
+.stp2{width:46px;height:46px;border-radius:50%;border:2px solid var(--faint);background:none;color:var(--mut);font:inherit;font-weight:700;font-size:17px;cursor:pointer;display:grid;place-items:center;padding:0}
+.stp2.d{background:var(--grn);border-color:var(--grn);color:var(--on)}
+.stp2.n{border-color:var(--acc);color:var(--acc);background:var(--acc2)}
+.sttxt{font-size:13px;color:var(--mut);margin:0 2px 22px}
+.tag{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--acc);color:var(--on);margin-left:8px;vertical-align:2px;font-style:normal}
+
+/* voortgang */
+.big{display:flex;align-items:baseline;gap:10px;margin:0 0 4px}
+.big b{font-size:72px;line-height:1;font-weight:600;letter-spacing:-.05em}
+.big span{font-size:15px;color:var(--mut);font-weight:600}
+.prog{margin:6px 0 4px}
+.ph{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:8px}
+.ph b{color:var(--ink);font-weight:600}
+.pb{height:6px;border-radius:99px;background:var(--card2);overflow:hidden}
+.pb i{display:block;height:100%;border-radius:99px;background:var(--grn);transition:width .5s}
+
+/* detail */
+.blk{margin-top:26px}
+.blk h3{font-size:15px;font-weight:600;margin:0}
+.blk p{font-size:13px;color:var(--mut);margin:0 2px 10px}
+.ex{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:3px 12px;padding:15px 16px}
+.ex .nr{color:var(--faint);font-weight:600;padding-top:2px;font-size:14px}
+.ex .nm{font-weight:600;letter-spacing:-.01em;line-height:1.3;font-size:16.5px}
+.ex .sr{align-self:start;font-weight:600;font-size:18px;letter-spacing:-.03em;white-space:nowrap;text-align:right}
+.ex .mt{grid-column:2/4;font-size:12.5px;color:var(--mut);font-weight:500}
+.ex .nt{grid-column:2/4;font-size:13.5px;color:var(--mut)}
+.ss{border-left:4px solid var(--acc);border-radius:4px 14px 14px 4px;margin-top:12px;background:var(--card);overflow:hidden}
+.ss .sshead{padding:12px 16px 0;font-size:12px;font-weight:600;color:var(--acc)}
+.ss>*+*{border-top:1px solid var(--line)}
+.btn{display:block;width:100%;padding:17px;border-radius:99px;border:0;font:inherit;font-size:15px;font-weight:600;background:var(--ink);color:var(--bg);margin-top:26px;cursor:pointer}
+.btn.alt{background:var(--grn2);color:var(--grn)}
+.lnk{display:block;width:100%;background:none;border:0;font:inherit;font-size:14px;font-weight:600;color:var(--mut);padding:14px;cursor:pointer}
+details.blk summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 10px}
+details.blk summary::-webkit-details-marker{display:none}
+details.blk summary:after{content:"";width:8px;height:8px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg);transition:transform .2s;flex:none;margin:-4px 6px 0 0}
+details.blk[open] summary:after{transform:rotate(-135deg);margin-top:4px}
+.blk .cnt{font-size:13px;color:var(--mut);margin-top:2px}
+
+/* info / schema */
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;gap:3px;margin-top:6px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;font-weight:500;padding:10px 4px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--line);color:var(--ink);font-weight:600}
+textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.step input[type=file]{font:inherit;font-size:14px;max-width:100%;color:var(--mut)}
+ul{margin:0;padding:12px 16px 12px 34px}li{margin:8px 0;font-size:15px}
+
+/* navigatie */
+.glass{background:var(--glass);border:1px solid var(--line)}
+.back{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:5;display:inline-flex;align-items:center;gap:8px;border-radius:99px;
+  padding:9px 16px 9px 11px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;margin-bottom:18px}
+.back:before{content:"";width:7px;height:7px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);margin-left:3px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;padding:0 8px calc(env(safe-area-inset-bottom) + 0px);z-index:10;background:var(--navbg);border-top:1px solid var(--line);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+nav button{flex:1;border:0;background:none;color:var(--faint);font:inherit;font-size:13px;font-weight:600;padding:18px 0 17px;cursor:pointer;position:relative}
+nav button.on{color:var(--ink)}
+nav button.on:before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;background:var(--acc);border-radius:0 0 3px 3px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-20px);opacity:0;pointer-events:none;z-index:30;padding:11px 18px;border-radius:99px;font-size:13px;font-weight:600;transition:all .25s;white-space:nowrap;background:var(--ink);color:var(--bg)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ronde voltooid */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px;animation:fi .25s both}
+.ovc{background:var(--card);border-radius:26px;padding:30px 24px 14px;max-width:380px;width:100%;text-align:center;animation:pp .35s cubic-bezier(.2,.8,.2,1) both}
+.ovi{width:64px;height:64px;border-radius:50%;background:var(--grn);color:var(--on);font-size:34px;font-weight:700;display:grid;place-items:center;margin:0 auto 18px}
+.ovc h2{margin:0 0 8px;font-size:24px;letter-spacing:-.02em}
+.ovc p{margin:0;color:var(--mut);font-size:15px}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes pp{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+
+.fade{animation:f .3s cubic-bezier(.2,.7,.2,1) both}
+@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fwd{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes bck{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.8)}55%{transform:scale(1.16)}100%{transform:none}}
+#app.fwd .fade{animation-name:fwd}#app.bck .fade{animation-name:bck}#app.still .fade{animation:none}
+.ck.pop{animation:pop .32s ease}
+@media (prefers-reduced-motion:reduce){.fade,.ck.pop,.ov,.ovc{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<nav id="nav"></nav>
+
+<script>
+"use strict";
+/* ================= STANDAARD SCHEMA (voorbeeld, wordt vervangen door een geladen schema) ================= */
+const LET=i=>i<26?String.fromCharCode(65+i):String(i+1);
+const DEFAULT_PLAN={v:2,naam:"Voorbeeldschema",gebruiker:"",profiel:"Voorbeeld · vervang dit door het schema van jouw ouders",
+ trainingen:[
+  {id:"t-a",title:"Benen & core",sub:"Squat, step-up en rompstabiliteit",dur:"35–40 min",
+   pre:"Warming-up: 5 min wandelen of fietsen en 10 keer rustig door de knieën zakken zonder gewicht.",
+   blocks:[{t:"Hoofdwerk",n:"",ex:[
+    ["1","Goblet Squat (dumbbell voor de borst)","Benen","3","8–10","Matig zwaar","90 sec","Zak gecontroleerd, rug recht, knieën volgen de tenen."],
+    ["2","Romanian Deadlift met dumbbells","Billen & hamstrings","3","8–10","Matig zwaar","90 sec","Heupen naar achteren, rug recht, dumbbells langs de benen."],
+    ["3","Step-Up op lage bank","Benen","2","8 per been","Matig zwaar","60 sec","Zet de hele voet op de bank, kom rustig omhoog."],
+    ["4","Calf Raise","Kuiten","2","12–15","Matig zwaar","60 sec","Hou je vast voor balans, omhoog op de tenen en rustig terug."],
+    ["5","Dead Bug","Core","2","8 per kant","Rustig","45 sec","Onderrug blijft plat op de grond."],
+    ["6","Plank","Core","2","20–30 sec","Rustig","45 sec","Lichaam in een rechte lijn."]]}]},
+  {id:"t-b",title:"Bovenlichaam",sub:"Borst, rug en schouders",dur:"35–40 min",
+   pre:"Warming-up: 5 min roeien of fietsen en 10 keer rustige armcirkels.",
+   blocks:[{t:"Hoofdwerk",n:"",ex:[
+    ["1","Chest Press (machine of dumbbells)","Borst","3","8–10","Matig zwaar","90 sec","Duw gecontroleerd weg, rustig terug."],
+    ["2","Seated Cable Row","Rug","3","8–10","Matig zwaar","90 sec","Schouderbladen naar elkaar, niet met de rug meezwaaien."],
+    ["3","Dumbbell Shoulder Press (zittend)","Schouders","2","8–10","Matig zwaar","90 sec","Rug tegen de steun, niet hol trekken."],
+    ["4","Lat Pulldown","Rug","2","8–10","Matig zwaar","90 sec","Trek de stang naar je borst, ellebogen omlaag."],
+    {ss:[
+     ["5a","Dumbbell Biceps Curl","Armen","2","10–12","Matig zwaar","30 sec","Direct door naar 5b."],
+     ["5b","Triceps Pushdown (kabel)","Armen","2","10–12","Matig zwaar","60 sec","Ellebogen naast je lichaam."]]},
+    ["6","Bird Dog","Core","2","8 per kant","Rustig","45 sec","Rustig en gecontroleerd, heupen blijven recht."]]}]},
+  {id:"t-c",title:"Heel lichaam",sub:"Rustige totaaltraining",dur:"35–40 min",
+   pre:"Warming-up: 5 min wandelen of fietsen en 10 keer rustig door de knieën zakken zonder gewicht.",
+   blocks:[{t:"Hoofdwerk",n:"",ex:[
+    ["1","Leg Press","Benen","3","10–12","Matig zwaar","90 sec","Voeten op heupbreedte, knieën niet slot duwen."],
+    ["2","Incline Push-Up (handen op bank)","Borst","2","8–10","Matig zwaar","60 sec","Lichaam in een rechte lijn."],
+    ["3","One-Arm Dumbbell Row","Rug","2","8–10 per kant","Matig zwaar","60 sec","Hand en knie op de bank, trek de elleboog naar je heup."],
+    ["4","Glute Bridge","Billen","2","10–12","Matig zwaar","60 sec","Heupen omhoog, even vasthouden, rustig terug."],
+    ["5","Farmer’s Walk (dumbbells)","Grip & romp","2","20–30 sec","Matig zwaar","60 sec","Rechtop lopen, schouders ontspannen."],
+    ["6","Side Plank","Core","2","15–20 sec per kant","Rustig","45 sec","Op de knieën mag ook."]]}]}
+ ],
+ info:[
+  {titel:"Zo werkt het",punten:[
+   "Volgorde: doe de trainingen in volgorde (A, B, C). Heb je een andere gedaan? Dat mag, tik die gewoon af.",
+   "Afvinken: tik ‘Afvinken’ als je klaar bent. Zijn alle trainingen gedaan, dan begint het schema weer bij Training A.",
+   "Gewicht: kies een gewicht waarmee de laatste 2 herhalingen nog net goed lukken.",
+   "Pijn: stop met een oefening bij scherpe pijn. Spiervermoeidheid hoort erbij."]}
+ ]};
+
+/* ================= STATE ================= */
+const KEY="cadence.ouders.v1";
+let S={done:{},rounds:0,log:[],plan:null,theme:"auto",size:1};
+(function(){
+  let q=null;
+  try{q=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(q&&typeof q==="object"){
+    S.done=(q.done&&typeof q.done==="object"&&!Array.isArray(q.done))?q.done:{};
+    S.rounds=Math.max(0,parseInt(q.rounds)||0);
+    S.log=Array.isArray(q.log)?q.log.filter(x=>x&&typeof x==="object"):[];
+    S.plan=(q.plan&&Array.isArray(q.plan.trainingen))?q.plan:null;
+    S.theme=["light","dark","auto"].includes(q.theme)?q.theme:"auto";
+    S.size=[0,1,2].includes(+q.size)?+q.size:1;
+  }
+})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function applyPrefs(){
+  document.documentElement.dataset.theme=S.theme==="auto"?"":S.theme;
+  document.body.style.zoom=[1,1.12,1.25][S.size]||1;
+  const dk="#131519",lt="#f3f4f6",a=$("#tc1"),b=$("#tc2");
+  if(a&&b){a.content=S.theme==="light"?lt:dk;b.content=S.theme==="dark"?dk:lt}
+}
+function setTheme(v){S.theme=v;save();applyPrefs();render()}
+function setSize(v){S.size=v;save();applyPrefs();render()}
+
+const PLAN=()=>S.plan||DEFAULT_PLAN;
+let T=[],lastTog=null,overlay=null,lastRound=null;
+function refresh(){
+  T=PLAN().trainingen||[];
+  const ids=new Set(T.map(s=>s.id));let ch=false;
+  Object.keys(S.done).forEach(k=>{if(!ids.has(k)){delete S.done[k];ch=true}});
+  if(T.length&&T.every(s=>S.done[s.id])){S.done={};ch=true}   // veiligheidsnet: nooit vastzitten op ‘alles gedaan’
+  if(ch)save();
+}
+
+/* ================= HELPERS ================= */
+const nm=i=>"Training "+LET(i);
+const gen=t=>!t||/^training\s*[a-z0-9]{1,2}$/i.test(String(t).trim());      // ‘Training 1’ is geen echte titel
+const isDone=id=>!!S.done[id];
+const nextIdx=()=>T.findIndex(s=>!S.done[s.id]);
+const exCount=s=>(s.blocks||[]).reduce((a,b)=>a+(b.ex||[]).reduce((x,e)=>x+(e.ss?e.ss.length:1),0),0);
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+function rel(t){
+  const b=new Date(t);b.setHours(0,0,0,0);const diff=Math.round((today0()-b)/864e5);
+  if(diff<=0)return "vandaag";if(diff===1)return "gisteren";if(diff<7)return diff+" dagen geleden";
+  return new Date(t).toLocaleDateString("nl-NL",{day:"numeric",month:"long"});
+}
+const dshort=t=>new Date(t).toLocaleDateString("nl-NL",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2400)}
+
+/* ================= AFVINKEN & RONDE ================= */
+function logIdx(id,r){for(let k=S.log.length-1;k>=0;k--)if(S.log[k].id===id&&S.log[k].r===r)return k;return -1}
+function toggle(id,ev,fromDetail){
+  if(ev)ev.stopPropagation();
+  const i=T.findIndex(s=>s.id===id);if(i<0)return;
+  if(S.done[id]){                                   // terugzetten
+    delete S.done[id];const k=logIdx(id,S.rounds);if(k>=0)S.log.splice(k,1);
+    save();render();return;
+  }
+  const now=Date.now(),s=T[i];
+  S.done[id]=now;S.log.push({id,l:LET(i),n:gen(s.title)?"":s.title,t:now,r:S.rounds});
+  if(S.log.length>200)S.log=S.log.slice(-200);
+  lastTog=id;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+  if(T.every(x=>S.done[x.id])){                     // laatste training van de ronde: schema opnieuw beginnen
+    lastRound={snap:Object.assign({},S.done),id,rounds:S.rounds};
+    S.rounds++;S.done={};overlay={n:S.rounds};
+  }else toast(nm(i)+" afgevinkt");
+  save();
+  if(fromDetail)back();else render();
+}
+function undoRound(){
+  if(!lastRound)return;
+  S.rounds=lastRound.rounds;S.done=Object.assign({},lastRound.snap);delete S.done[lastRound.id];
+  const k=logIdx(lastRound.id,S.rounds);if(k>=0)S.log.splice(k,1);
+  overlay=null;lastRound=null;save();render();toast("Teruggezet");
+}
+function closeOverlay(){overlay=null;lastRound=null;render()}
+function restartRound(){
+  if(!confirm("Opnieuw beginnen bij Training A? Je afgevinkte trainingen in deze ronde worden gewist."))return;
+  S.done={};save();stack=[{v:"home"}];render();toast("Je begint weer bij Training A");
+}
+
+/* ================= VIEWS ================= */
+function ck(id){return `<span class="ck ${isDone(id)?"on":""}${isDone(id)&&lastTog===id?" pop":""}" role="checkbox" aria-checked="${isDone(id)}" aria-label="Gedaan" onclick="toggle('${id}',event)"></span>`}
+function subLine(s){return [gen(s.title)?"":s.title,s.dur].filter(Boolean).join(" · ")}
+function row(i,mode){
+  const s=T[i],d=isDone(s.id),n=i===nextIdx();
+  const sub=d?`Gedaan · ${rel(S.done[s.id])}`:subLine(s);
+  return `<div class="row tap ${d?"isdone":""} ${n?"next":""}" onclick="nav('detail','${s.id}')">${ck(s.id)}<div class="main"><div class="t">${nm(i)}${n?`<i class="tag">Aan de beurt</i>`:""}</div>${sub?`<div class="s">${esc(sub)}</div>`:""}</div><i class="chev"></i></div>`;
+}
+function stepper(){
+  const n=nextIdx();
+  return `<div class="stepper">${T.map((s,i)=>{const d=isDone(s.id);
+    return `<button class="stp2 ${d?"d":i===n?"n":""}" onclick="nav('detail','${s.id}')" aria-label="${nm(i)}${d?", gedaan":i===n?", aan de beurt":""}">${d?"✓":LET(i)}</button>`}).join("")}</div>`;
+}
+function hero(){
+  const n=nextIdx();if(n<0)return "";
+  const s=T[n],ti=gen(s.title)?"":s.title,sub=s.sub||"";
+  const first=ti||sub,second=ti?sub:"";
+  const meta=[s.dur,exCount(s)?exCount(s)+" oefeningen":""].filter(Boolean).join(" · ");
+  return `<div class="hero" onclick="nav('detail','${s.id}')"><small>Aan de beurt</small><div class="ht">${nm(n)}</div>
+   ${first?`<div class="hs">${esc(first)}</div>`:""}${second?`<div class="hs2">${esc(second)}</div>`:""}${meta?`<div class="hm">${esc(meta)}</div>`:""}
+   <div class="hbtns"><button class="go">Bekijk training</button><button class="go2" onclick="toggle('${s.id}',event)">Afvinken ✓</button></div></div>`;
+}
+function viewHome(){
+  const user=PLAN().gebruiker||"";
+  const brand=`<div class="brand"><div class="bl"><img src="icon-180.png" alt="">Cadence</div>${user?`<span>${esc(user)}</span>`:""}</div>`;
+  if(!T.length)return `<div class="fade">${brand}<h1>Mijn training</h1><div class="empty"><b>Nog geen schema</b>Laad een schema via Info → Schema beheren.</div></div>`;
+  const doneN=T.filter(s=>isDone(s.id)).length;
+  const todo=T.map((_,i)=>i).filter(i=>!isDone(T[i].id));
+  const done=T.map((_,i)=>i).filter(i=>isDone(T[i].id)).sort((a,b)=>S.done[T[b].id]-S.done[T[a].id]);
+  return `<div class="fade">${brand}<h1>Mijn training</h1>
+  <p class="lead">Ronde ${S.rounds+1} · ${doneN} van ${T.length} gedaan</p>
+  ${hero()}
+  ${stepper()}<p class="sttxt">Tik op een letter om die training te bekijken.</p>
+  ${todo.length?`<h2 class="sec" style="margin-top:6px">Nog te doen</h2><div class="list">${todo.map(i=>row(i)).join("")}</div>`:""}
+  ${done.length?`<h2 class="sec">Gedaan in deze ronde</h2><div class="list">${done.map(i=>row(i)).join("")}</div>`:""}
+  </div>`;
+}
+function viewVoortgang(){
+  const p=PLAN(),doneN=T.filter(s=>isDone(s.id)).length,last=S.log[S.log.length-1];
+  const items=S.log.slice(-20).reverse().map(e=>`<div class="row" style="min-height:56px"><div class="main"><div class="t" style="font-size:16px">Training ${esc(e.l)}${e.n?" · "+esc(e.n):""}</div><div class="s">${esc(rel(e.t))}</div></div><span class="r">${esc(dshort(e.t))}</span></div>`).join("");
+  return `<div class="fade"><p class="eyebrow">${esc(p.naam||"")}</p><h1>Voortgang</h1>
+  <div class="big"><b>${S.rounds}</b><span>${S.rounds===1?"ronde":"rondes"} voltooid</span></div>
+  <p class="lead">${last?"Laatst getraind: "+esc(rel(last.t)):"Je hebt nog niets afgevinkt."}</p>
+  ${T.length?`<div class="prog"><div class="ph"><span>Huidige ronde</span><b>${doneN} van ${T.length} gedaan</b></div><div class="pb"><i style="width:${doneN/T.length*100}%"></i></div></div>`:""}
+  <h2 class="sec">Laatste trainingen</h2>
+  ${items?`<div class="list">${items}</div>`:`<div class="empty">Zodra je een training afvinkt, zie je die hier terug.</div>`}</div>`;
+}
+function exRow(e){
+  const sr=[e[3],e[4]].filter(Boolean).join(" × "),meta=[e[2],e[5],e[6]?"Rust "+e[6]:""].filter(Boolean).join(" · ");
+  return `<div class="ex"><span class="nr">${esc(e[0])}</span><span class="nm">${esc(e[1])}</span><span class="sr">${esc(sr)}</span>${meta?`<span class="mt">${esc(meta)}</span>`:""}${e[7]?`<span class="nt">${esc(e[7])}</span>`:""}</div>`;
+}
+function detailBody(s){
+  let h="";
+  if(s.pre)h+=`<div class="list" style="margin-top:14px"><div class="step"><small>Voorbereiding</small>${esc(s.pre.replace(/^Warming-up:\s*/,""))}</div></div>`;
+  (s.blocks||[]).forEach((b,bi)=>{
+    let inner="",open=[];
+    const flush=()=>{if(open.length){inner+=`<div class="list">${open.join("")}</div>`;open=[]}};
+    (b.ex||[]).forEach(e=>{
+      if(e.ss){flush();inner+=`<div class="ss"><div class="sshead">Superset: direct na elkaar</div>${e.ss.map(exRow).join("")}</div>`}
+      else open.push(exRow(e));
+    });
+    flush();
+    const n=(b.ex||[]).reduce((a,e)=>a+(e.ss?e.ss.length:1),0);
+    if(b.t)h+=`<div class="blk"><h3>${esc(b.t)}</h3><div class="cnt" style="margin-bottom:${b.n?0:10}px">${n} oefening${n===1?"":"en"}</div>${b.n?`<p>${esc(b.n)}</p>`:""}${inner}</div>`;
+    else h+=`<div class="blk">${b.n?`<p>${esc(b.n)}</p>`:""}${inner}</div>`;
+  });
+  return h;
+}
+function viewDetail(id){
+  const i=T.findIndex(s=>s.id===id);if(i<0)return viewHome();
+  const s=T[i],d=isDone(id);
+  return `<button class="back glass" onclick="back()">Terug</button><div class="fade">
+  <p class="eyebrow">${nm(i)}${s.dur?" · "+esc(s.dur):""}${d?" · gedaan":""}</p><h1>${esc(gen(s.title)?nm(i):s.title)}</h1>${s.sub?`<p class="lead">${esc(s.sub)}</p>`:""}
+  ${detailBody(s)}
+  <button class="btn ${d?"alt":""}" onclick="toggle('${id}',null,${d?"false":"true"})">${d?"Gedaan · tik om te herstellen":"Training gedaan ✓"}</button></div>`;
+}
+function infoRows(rows){
+  return `<div class="list">${rows.map(r=>String(r[1]).length>46?`<div class="step"><small>${esc(r[0])}</small>${esc(r[1])}</div>`:`<div class="kv"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join("")}</div>`;
+}
+function viewInfo(){
+  const p=PLAN();
+  const secs=(p.info||[]).map(sec=>{
+    const body=sec.punten?`<div class="list"><ul>${sec.punten.map(t=>{const k=t.indexOf(":");return k>0&&k<40?`<li><b>${esc(t.slice(0,k+1))}</b>${esc(t.slice(k+1))}</li>`:`<li>${esc(t)}</li>`}).join("")}</ul></div>`:infoRows(sec.rijen||[]);
+    return `<h2 class="sec">${esc(sec.titel)}</h2>${body}`;
+  }).join("");
+  return `<div class="fade"><p class="eyebrow">${esc(p.profiel||p.naam||"")}</p><h1>Info</h1><p class="lead">${esc(p.naam||"Schema")}</p>
+  <div class="list"><div class="row tap" onclick="nav('schema')"><div class="main"><div class="t">Schema beheren</div><div class="s">${S.plan?"Eigen schema geladen":"Voorbeeldschema"} · delen of laden</div></div><i class="chev"></i></div>
+  <div class="row tap" onclick="restartRound()"><div class="main"><div class="t">Opnieuw beginnen bij Training A</div><div class="s">Wist de afgevinkte trainingen in deze ronde</div></div><i class="chev"></i></div></div>
+  <h2 class="sec">Weergave</h2>
+  <div class="list"><div class="step"><small>Thema</small><div class="seg">${[["auto","Automatisch"],["light","Licht"],["dark","Donker"]].map(x=>`<button class="${S.theme===x[0]?"on":""}" onclick="setTheme('${x[0]}')">${x[1]}</button>`).join("")}</div></div>
+  <div class="step"><small>Tekstgrootte</small><div class="seg">${[["Normaal",0],["Groot",1],["Extra groot",2]].map(x=>`<button class="${S.size===x[1]?"on":""}" onclick="setSize(${x[1]})">${x[0]}</button>`).join("")}</div></div></div>
+  ${secs}</div>`;
+}
+
+/* ================= SCHEMA DELEN / LADEN ================= */
+function normPlan(o){
+  if(!o||typeof o!=="object")throw "Dit is geen schema.";
+  const src=Array.isArray(o.trainingen)?o.trainingen:Array.isArray(o.kracht)?o.kracht:null;   // ‘kracht’ = schema’s uit de hybride-app
+  if(!src||!src.length)throw "Het schema mist de lijst ‘trainingen’.";
+  if(src.length>12)throw "Een schema kan maximaal 12 trainingen hebben.";
+  const str=x=>x==null?"":String(x);
+  const ex=a=>Array.from({length:8},(_,i)=>str((a||[])[i]));
+  const used=new Set();
+  const id=(s,i)=>{let v=str(s.id).replace(/[^\w-]/g,"")||("t-"+(i+1));while(used.has(v))v+="x";used.add(v);return v};
+  const trainingen=src.map((s,i)=>({id:id(s,i),title:str(s.title),sub:str(s.sub),dur:str(s.dur),pre:str(s.pre),
+    blocks:(s.blocks||[]).map(b=>({t:str(b.t),n:str(b.n),ex:(b.ex||[]).map(e=>e&&e.ss?{ss:e.ss.map(ex)}:ex(e))}))}));
+  const info=(o.info||[]).filter(s=>s&&!s.blokken).map(s=>s.punten?{titel:str(s.titel),punten:s.punten.map(str)}:{titel:str(s.titel),rijen:(s.rijen||[]).map(a=>[str(a[0]),str(a[1])])});
+  return {v:2,naam:str(o.naam)||"Eigen schema",gebruiker:str(o.gebruiker),profiel:str(o.profiel),trainingen,info};
+}
+const exportObj=()=>JSON.parse(JSON.stringify(PLAN()));
+const b64u=u8=>{let s="";u8.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const unb64u=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function pack(str){const cs=new CompressionStream("deflate-raw"),w=cs.writable.getWriter();w.write(new TextEncoder().encode(str));w.close();return b64u(new Uint8Array(await new Response(cs.readable).arrayBuffer()))}
+async function unpack(t){const ds=new DecompressionStream("deflate-raw"),w=ds.writable.getWriter();w.write(unb64u(t));w.close();return new TextDecoder().decode(await new Response(ds.readable).arrayBuffer())}
+function copyText(t,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast(msg),()=>prompt("Kopieer handmatig:",t));
+  else prompt("Kopieer handmatig:",t);
+}
+async function shareLink(){
+  try{
+    const code=await pack(JSON.stringify(exportObj()));
+    const url=location.origin+location.pathname+"#schema="+code;
+    if(navigator.share){try{await navigator.share({title:PLAN().naam,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+    copyText(url,"Schema-link gekopieerd");
+  }catch(e){alert("Een link maken lukt niet in deze browser. Gebruik ‘Exporteer als bestand’ of ‘Kopieer als tekst’.")}
+}
+function exportFile(){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(exportObj(),null,1)],{type:"application/json"}));
+  a.download="schema-"+(PLAN().naam||"schema").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".json";
+  document.body.appendChild(a);a.click();a.remove();
+}
+function copyJson(){copyText(JSON.stringify(exportObj()),"Schema gekopieerd")}
+function loadPlanObj(o){
+  let p;try{p=normPlan(o)}catch(e){alert(String(e));return false}
+  if(!confirm("Schema ‘"+p.naam+"’ laden? Je huidige schema wordt vervangen en je begint weer bij Training A."))return false;
+  S.plan=p;S.done={};save();stack=[{v:"schema"}];render();toast("Schema geladen");return true;
+}
+function importText(t){let o;try{o=JSON.parse(t)}catch(e){alert("Dit is geen geldig schema (JSON).");return}loadPlanObj(o)}
+function importFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f);inp.value=""}
+function resetPlan(){if(confirm("Terug naar het voorbeeldschema?")){S.plan=null;S.done={};save();render();toast("Voorbeeldschema hersteld")}}
+function viewSchema(){
+  const p=PLAN();
+  return `<button class="back glass" onclick="back()">Terug</button><div class="fade"><h1>Schema</h1><p class="lead">${esc(p.naam)}${S.plan?"":" · voorbeeld"}</p>
+  <h2 class="sec" style="margin-top:0">Delen</h2>
+  <div class="list"><div class="row tap" onclick="shareLink()"><div class="main"><div class="t">Deel schema-link</div><div class="s">Wie de link opent, kan het schema met één tik laden</div></div><i class="chev"></i></div>
+   <div class="row tap" onclick="exportFile()"><div class="main"><div class="t">Exporteer als bestand</div><div class="s">.json, om te bewaren of te versturen</div></div><i class="chev"></i></div>
+   <div class="row tap" onclick="copyJson()"><div class="main"><div class="t">Kopieer als tekst</div></div><i class="chev"></i></div></div>
+  <h2 class="sec">Laden</h2>
+  <div class="list"><div class="step"><small>Bestand kiezen</small><input type="file" accept=".json,application/json" onchange="importFile(this)"></div>
+   <div class="step"><small>Of plak de schema-tekst</small><textarea id="imp" placeholder="{ … }"></textarea><button class="btn alt" style="margin-top:12px" onclick="importText($('#imp').value)">Laden</button></div></div>
+  <p class="foot">Een geladen schema begint altijd weer bij Training A. Je aantal voltooide rondes blijft bewaard.</p>
+  ${S.plan?`<div class="list" style="margin-top:18px"><div class="row tap" onclick="resetPlan()"><div class="main"><div class="t" style="color:var(--red)">Voorbeeldschema herstellen</div></div></div></div>`:""}
+  </div>`;
+}
+
+/* ================= NAVIGATIE ================= */
+let stack=[{v:"home"}],hist=false;
+const cur=()=>stack[stack.length-1];
+function nav(v,id){
+  const tab=v==="home"||v==="voortgang"||v==="info";
+  if(tab)stack=[{v}];else stack.push({v,id});
+  try{history.pushState(null,"");hist=true}catch(e){}
+  render(tab?"tab":"fwd");window.scrollTo(0,0);
+}
+function back(){if(hist)history.back();else popStack()}
+function popStack(){if(stack.length>1){stack.pop();render("bck");window.scrollTo(0,0)}}
+window.addEventListener("popstate",popStack);
+function activeTab(){const c=cur();if(c.v==="detail")return "home";if(c.v==="schema")return "info";return c.v}
+const TABS=[["home","Training"],["voortgang","Voortgang"],["info","Info"]];
+function overlayHtml(){
+  if(!overlay)return "";
+  return `<div class="ov" onclick="closeOverlay()"><div class="ovc" role="dialog" aria-modal="true" onclick="event.stopPropagation()"><div class="ovi">✓</div>
+   <h2>Ronde ${overlay.n} voltooid</h2><p>Goed gedaan! Je hebt alle ${T.length} trainingen gedaan. Het schema begint weer bij Training A.</p>
+   <button class="btn" onclick="closeOverlay()">Verder</button><button class="lnk" onclick="undoRound()">Ongedaan maken</button></div></div>`;
+}
+function render(mode){
+  refresh();
+  const c=cur(),t=activeTab();
+  $("#nav").innerHTML=TABS.map(x=>`<button class="${t===x[0]?"on":""}" onclick="nav('${x[0]}')">${x[1]}</button>`).join("");
+  $("#app").innerHTML=({home:viewHome,voortgang:viewVoortgang,info:viewInfo,detail:()=>viewDetail(c.id),schema:viewSchema})[c.v]();
+  $("#modal").innerHTML=overlayHtml();
+  $("#app").className=mode==="fwd"||mode==="bck"?mode:mode==="tab"?"":"still";
+  lastTog=null;
+}
+applyPrefs();render("tab");
+/* veeggebaar: terug vanaf de linkerrand */
+(function(){
+  let x0=0,y0=0,t0=0,ok=false;
+  document.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();ok=e.touches.length===1&&!e.target.closest("textarea,input,select")},{passive:true});
+  document.addEventListener("touchend",e=>{
+    if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+    if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.5||Date.now()-t0>700)return;
+    if(stack.length>1&&dx>0&&x0<70)back();
+  },{passive:true});
+})();
+/* schema-link bij openen */
+(async function(){
+  const h=location.hash;
+  if(!h.startsWith("#schema="))return;
+  const code=h.slice(8);
+  try{history.replaceState(null,"",location.pathname)}catch(e){}
+  try{loadPlanObj(JSON.parse(await unpack(code)))}catch(e){alert("Deze schema-link is ongeldig of onvolledig.")}
+})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
